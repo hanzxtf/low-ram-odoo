@@ -126,7 +126,7 @@ explicitly carries Debian 13 / Python 3.13 pins (`# (Trixie)`), so the
 supported path is: Debian packages for everything apt can provide + a venv
 (`--system-site-packages`) with Odoo's pinned `requirements.txt` on top.
 
-Odoo is pinned to a specific commit (currently `9a272ea…`, 2026-09-19).
+Odoo is pinned to a specific commit (currently `07267a3…`).
 Bump `ODOO_COMMIT` in `deploy.sh` deliberately when you want an update.
 
 Node.js is deliberately **not** installed: Odoo 19's docs list it only for

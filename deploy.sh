@@ -18,7 +18,7 @@ set -euo pipefail
 # ---------------------------------------------------------------------------
 # Tunables (edit here, keep in git)
 # ---------------------------------------------------------------------------
-ODOO_COMMIT=9a272ea4bffb245e9ec42190bff6b1c6fbefd548   # odoo/odoo 19.0 branch, 2026-09-19
+ODOO_COMMIT=07267a3ce679726585681f1d3d782265142cf9a9   # odoo/odoo 19.0 branch
 PG_MAJOR=17                                            # Debian 13 ships PostgreSQL 17
 MODULES=base,contacts,mail,calendar,crm,project,sale_management,spreadsheet_dashboard
 SWAPFILE=/swapfile
