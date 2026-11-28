@@ -21,7 +21,8 @@ UMask=0077
 # restarts cleanly, so let the OOM killer take it rather than a PostgreSQL
 # backend (which would force crash recovery on a database that has no replicas).
 OOMScoreAdjust=200
-# ponytail: no MemoryMax yet -- watch `systemd-cgtop`, add MemoryMax=512M if odoo ever wanders
+# Hard cap for 1 GB VM so Odoo cannot starve PostgreSQL
+MemoryMax=768M
 
 [Install]
 WantedBy=multi-user.target
