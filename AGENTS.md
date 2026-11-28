@@ -5,7 +5,7 @@ Guidance for agents working in this repository.
 ## What this repo is
 
 A deterministic, idempotent deployment of **Odoo 19 + PostgreSQL 17 + nginx** onto a
-**512 MB RAM / Debian 13** Vultr VM (~4 users, mostly Projects). There is no application
+**1 GB RAM / Debian 13** VM (~4 users, mostly Projects). There is no application
 source here: this repo *is* the deployment. `README.md` (377 lines) is the document of
 record and mirrors `deploy.sh` step by step; it explains the reasoning behind every
 limit (why only `/web/assets/` is cached, why OOM kills Odoo and not PostgreSQL, etc).

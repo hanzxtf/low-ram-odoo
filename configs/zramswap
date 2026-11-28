@@ -1,5 +1,5 @@
 # Managed by low-ram-odoo repo (symlinked to /etc/default/zramswap).
-# 256 MB compressed swap (PERCENT of RAM), zstd, priority above the disk swapfile.
+# 50% of RAM compressed swap, zstd, priority above the disk swapfile.
 
 ALGO=zstd
 PERCENT=50

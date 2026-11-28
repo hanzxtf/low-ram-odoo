@@ -1,7 +1,7 @@
 # low-ram-odoo
 
-Deterministic Odoo 19 deployment for a **512 MB RAM / Debian 13** VM (Vultr
-$2.50 plan), aimed at ~4 users, primarily Projects.
+Deterministic Odoo 19 deployment for a **1 GB RAM / Debian 13** VM, aimed at
+~4 users, primarily Projects.
 
 One command deploys the whole stack. Every config lives in this repo and is
 **symlinked** into the OS (`odoo.conf` is rendered instead, see below) — the
@@ -20,9 +20,9 @@ Nginx ── gzip ── disk asset cache (/web/assets/ only: content-hashed URL
 Odoo 19 (1 process, threaded, 1 cron thread -- workers = 0)
    │
    ▼
-PostgreSQL 17 (shared_buffers 64M, work_mem 1M, max_connections 20, no parallelism)
+PostgreSQL 17 (shared_buffers 128M, work_mem 2M, max_connections 20, no parallelism)
 
-RAM 512 MB + zram 256 MB (zstd) + 1 GB disk swap, swappiness 100
+RAM 1 GB + zram 50% (zstd) + 1 GB disk swap, swappiness 100
 ```
 
 Only content-hashed `/web/assets/` URLs are proxy-cached. Unhashed and
@@ -30,7 +30,7 @@ user-owned paths (`/web/static/`, `/web/image/`, `/web/content/`, sessions) are
 passed straight through: nginx's cache key has no session component, so caching
 them would serve one user's response to the next requester.
 
-## Quickstart (on the Vultr VM)
+## Quickstart (on the Debian 13 VM)
 
 Three prerequisites, then one command. `git` is how the repo gets there; `just`
 and `shellcheck` only exist to make the recipes and `just check` work — the
@@ -58,7 +58,7 @@ that is what makes an edit take effect.
 Afterwards:
 
 - Odoo: `https://<server-ip>/web/login` (self-signed cert — accept the warning)
-- Default install: base, contacts, mail, calendar, crm, project
+- Default install: base, contacts, mail, calendar, crm, project, sale_management, spreadsheet_dashboard
 
 To change the module set later: edit `MODULES` in `deploy.sh`, then
 `rm /var/lib/odoo/.initialized` and re-run `sudo ./deploy.sh` (re-runs `-i` on
@@ -72,7 +72,7 @@ run exactly once; it also lets the deploy heal a crashed first run.
 | 1 | Install packages (nginx, postgresql-17, zram-tools, python3 deps, fonts) | — |
 | 2 | Disable cups/bluetooth/avahi/ModemManager/rpcbind | — |
 | 3 | Sysctl (swappiness 100), journald cap 50M | `configs/sysctl.conf` → `/etc/sysctl.d/99-odoo.conf`<br>`configs/journald.conf` → `/etc/systemd/journald.conf.d/99-odoo.conf` |
-| 4 | zram 256M (zstd, prio 100) + 1G swapfile (prio 10), asserted active | `configs/zramswap` → `/etc/default/zramswap` |
+| 4 | zram 50% (zstd, prio 100) + 1G swapfile (prio 10), asserted active | `configs/zramswap` → `/etc/default/zramswap` |
 | 5 | PostgreSQL tuning + pinned auth model (`peer` on the socket, TCP rejected), restart, create `odoo` superuser | `configs/postgresql.conf` → `/etc/postgresql/17/main/postgresql.conf`<br>`configs/pg_hba.conf` → `/etc/postgresql/17/main/pg_hba.conf` |
 | 6 | Odoo 19 source at pinned commit → `/opt/odoo/odoo`, venv over Debian python3 packages | — |
 | 7 | `odoo` OS user, `/var/lib/odoo`, `/etc/odoo`; `odoo.conf` **rendered** (not symlinked) so the master password stays out of git | `configs/odoo.conf` → `/etc/odoo/odoo.conf` (rendered) |
@@ -285,8 +285,8 @@ free -h; zramctl; swapon --show       # memory profile
 
 Memory is intentionally tight: normal use fits in RAM, spikes fall to zram
 then disk swap. If `systemd-cgtop` shows Odoo constantly in swap, first reduce
-workload (scheduled actions in Settings → Technical), then consider
-`MemoryMax=512M` in `configs/odoo.service` — deliberately not set by default.
+workload (scheduled actions in Settings → Technical); `MemoryMax=768M` is set
+in `configs/odoo.service` so Odoo cannot starve PostgreSQL.
 
 ## Capacity: when this box stops being usable
 
@@ -313,14 +313,13 @@ When it fills up, in order of preference:
    `just deploy`. Keeps three days instead of seven.
 2. Get the dumps off the box and delete the old ones — the offsite copy you
    should be making anyway.
-3. Grow the volume (Vultr lets you resize the disk; then resize the filesystem
-   and reboot).
+3. Grow the VM disk volume, then resize the filesystem
+   and reboot.
 
 RAM and CPU degrade rather than die: zram fills, then disk swap, and in the worst
 case the OOM killer takes Odoo (`OOMScoreAdjust=200` makes sure it is Odoo and
 not PostgreSQL) — users see slowness and 502s, and Odoo comes back on its own.
-If `just doctor` repeatedly reports swap over 70%, move to the 1 GB plan; that
-is a stop-and-restart resize, nothing to reinstall.
+If `just doctor` repeatedly reports swap over 70%, give the VM more RAM.
 
 ## Maintenance calendar
 

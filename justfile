@@ -1,4 +1,4 @@
-# Odoo 19 on a 512 MB Debian 13 VM.
+# Odoo 19 on a 1 GB Debian 13 VM.
 #
 # Thin wrappers around deploy.sh and scripts/ -- run `just` to list them.
 # Deploying, upgrading or remediating always means editing a file in this repo

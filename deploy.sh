@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 #
-# Deterministic Odoo 19 deploy for a 512 MB Debian 13 VM (Vultr $2.50 plan).
+# Deterministic Odoo 19 deploy for a 1 GB Debian 13 VM.
 # Repo is the single source of truth: the config files below are symlinked from
 # this repo into /etc (odoo.conf is the one exception -- it is rendered, so the
 # master password never lands in git). Edit a file here, re-run, done.
@@ -20,7 +20,7 @@ set -euo pipefail
 # ---------------------------------------------------------------------------
 ODOO_COMMIT=9a272ea4bffb245e9ec42190bff6b1c6fbefd548   # odoo/odoo 19.0 branch, 2026-09-19
 PG_MAJOR=17                                            # Debian 13 ships PostgreSQL 17
-MODULES=base,contacts,mail,calendar,crm,project
+MODULES=base,contacts,mail,calendar,crm,project,sale_management,spreadsheet_dashboard
 SWAPFILE=/swapfile
 SWAP_SIZE=1G
 
