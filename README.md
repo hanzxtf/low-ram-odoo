@@ -1,4 +1,4 @@
-# odoo-512mb
+# low-ram-odoo
 
 Deterministic Odoo 19 deployment for a **512 MB RAM / Debian 13** VM (Vultr
 $2.50 plan), aimed at ~4 users, primarily Projects.
@@ -40,8 +40,8 @@ tools you use to drive it (you would have to have them to start it).
 ```bash
 sudo apt update
 sudo apt install -y git just shellcheck
-sudo git clone <your-repo-url> /opt/odoo-512mb
-cd /opt/odoo-512mb
+sudo git clone <your-repo-url> /opt/low-ram-odoo
+cd /opt/low-ram-odoo
 just check            # static: bash -n, shellcheck, systemd unit syntax
 just deploy           # or: sudo ./deploy.sh if you would rather not use just
 ```

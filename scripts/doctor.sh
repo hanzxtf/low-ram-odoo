@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 #
-# Doctor: read-only health check of a deployed odoo-512mb box.
+# Doctor: read-only health check of a deployed low-ram-odoo box.
 #
 # Answers "is every part still running, and still the one we deployed?" --
 # services, config drift, zram/swap, database auth, HTTP/TLS, certificates,
@@ -38,11 +38,11 @@ info() { printf '       %s\n' "$*"; }
 section "Services"
 # ---------------------------------------------------------------------------
 not_active=()
-for u in odoo nginx postgresql fail2ban; do
+for u in odoo nginx postgresql; do # fail2ban commented out
   systemctl is-active --quiet "$u" || not_active+=("$u")
 done
 if [ "${#not_active[@]}" -eq 0 ]; then
-  ok "active: odoo, nginx, postgresql, fail2ban"
+  ok "active: odoo, nginx, postgresql"
 else
   bad "not active: ${not_active[*]} (systemctl status <unit>, journalctl -u <unit>)"
 fi
@@ -79,8 +79,8 @@ SYMLINKS=(
   "configs/backup.service /etc/systemd/system/odoo-backup.service"
   "configs/backup.timer /etc/systemd/system/odoo-backup.timer"
   "scripts/backup.sh /usr/local/bin/odoo-backup"
-  "configs/fail2ban-jail.local /etc/fail2ban/jail.local"
-  "configs/fail2ban-filter-odoo.conf /etc/fail2ban/filter.d/odoo-login.conf"
+  # "configs/fail2ban-jail.local /etc/fail2ban/jail.local"
+  # "configs/fail2ban-filter-odoo.conf /etc/fail2ban/filter.d/odoo-login.conf"
   "configs/apt-20auto-upgrades /etc/apt/apt.conf.d/20auto-upgrades"
 )
 drifted=()
@@ -276,12 +276,12 @@ else
   bad "ufw active but 22/80/443 are not all allowed (ufw status)"
 fi
 
-if fail2ban-client status odoo-login >/dev/null 2>&1; then
-  fresh="$(fail2ban-client status odoo-login 2>/dev/null | awk -F: '/Total failed/{gsub(/ /,"",$2); f=$2} /Currently banned/{gsub(/ /,"",$2); b=$2} END{print f+0, b+0}')"
-  ok "jail 'odoo-login' is loaded (total failed: ${fresh%% *}, currently banned: ${fresh##* })"
-else
-  bad "jail 'odoo-login' is not active (fail2ban-client status; journalctl -u fail2ban)"
-fi
+# if fail2ban-client status odoo-login >/dev/null 2>&1; then
+#   fresh="$(fail2ban-client status odoo-login 2>/dev/null | awk -F: '/Total failed/{gsub(/ /,"",$2); f=$2} /Currently banned/{gsub(/ /,"",$2); b=$2} END{print f+0, b+0}')"
+#   ok "jail 'odoo-login' is loaded (total failed: ${fresh%% *}, currently banned: ${fresh##* })"
+# else
+#   bad "jail 'odoo-login' is not active (fail2ban-client status; journalctl -u fail2ban)"
+# fi
 
 read -r pending sec_pending <<<"$(apt-get -s -o Debug::NoLocking=1 upgrade 2>/dev/null \
   | awk '/^Inst/{t++; if ($0 ~ /-Security/) s++} END{printf "%d %d", t+0, s+0}')"

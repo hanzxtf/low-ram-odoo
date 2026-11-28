@@ -1,4 +1,4 @@
-# Managed by odoo-512mb repo (symlinked to /etc/fail2ban/jail.local).
+# Managed by low-ram-odoo repo (symlinked to /etc/fail2ban/jail.local).
 # Brute-force defense for the Odoo login page, driven by nginx access logs:
 # a failed form login re-renders with HTTP 200, a successful one redirects 302.
 # Ban policy: 5 failures in 10 minutes -> 1 hour nftables ban on :443.

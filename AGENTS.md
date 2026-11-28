@@ -96,7 +96,7 @@ table in the README. Control-flow facts that matter when editing it:
 - **README step table / "What the deploy does"** is meant to track `deploy.sh` section by
   section. A behavior change that skips the README leaves the doc of record wrong.
 - **Config file headers**: every file in `configs/` opens with a
-  `# Managed by odoo-512mb repo (symlinked to <live path>)` comment. Keep that pattern,
+  `# Managed by low-ram-odoo repo (symlinked to <live path>)` comment. Keep that pattern,
   including the target path, on any new file.
 - **`PGDIR`/`/etc/postgresql/17/main`** is hardcoded in `deploy.sh` and `doctor.sh`;
   `PG_MAJOR` is a tunable in `deploy.sh` only. Bumping the major version means touching

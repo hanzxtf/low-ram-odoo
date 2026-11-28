@@ -1,4 +1,4 @@
-// Managed by odoo-512mb repo (symlinked to /etc/apt/apt.conf.d/20auto-upgrades).
+// Managed by low-ram-odoo repo (symlinked to /etc/apt/apt.conf.d/20auto-upgrades).
 // Automatic Debian security updates via unattended-upgrades + apt timers.
 // No automatic reboots: a kernel update waits for a manual restart.
 

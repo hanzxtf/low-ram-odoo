@@ -73,7 +73,7 @@ apt-get install -y --no-install-recommends \
   python3-xlsxwriter python3-xlwt python3-zeep python3-ldap python3-renderpm \
   fonts-dejavu-core fonts-inconsolata fonts-font-awesome \
   fonts-noto-core fonts-roboto-unhinted gsfonts libjs-underscore \
-  fail2ban unattended-upgrades nftables ufw
+  unattended-upgrades nftables ufw # fail2ban
 
 # ---------------------------------------------------------------------------
 # 2. Drop unneeded services (every daemon matters on 512 MB)
@@ -226,7 +226,7 @@ mkdir -p /etc/nginx/ssl /var/www/html /var/cache/nginx
 install -d -o www-data -g www-data -m 0700 /var/cache/nginx/odoo
 if [ ! -f /etc/nginx/ssl/odoo.key ]; then
   openssl req -x509 -nodes -newkey rsa:2048 -days 3650 \
-    -subj "/CN=odoo-512mb" \
+    -subj "/CN=low-ram-odoo" \
     -keyout /etc/nginx/ssl/odoo.key -out /etc/nginx/ssl/odoo.crt
   chmod 600 /etc/nginx/ssl/odoo.key
 fi
@@ -254,7 +254,7 @@ systemctl enable --now odoo-backup.timer
 #     ban, driven by nginx access log -- see the filter for why 200/422 on
 #     POST /web/login == failed login)
 # ---------------------------------------------------------------------------
-log "Configuring security (ufw + unattended-upgrades + fail2ban)"
+log "Configuring security (ufw + unattended-upgrades)"
 ufw default deny incoming
 ufw default allow outgoing
 ufw allow 22/tcp
@@ -265,10 +265,11 @@ ufw --force enable
 ln -sfn "$REPO/configs/apt-20auto-upgrades" /etc/apt/apt.conf.d/20auto-upgrades
 systemctl enable --now apt-daily.timer apt-daily-upgrade.timer
 
-ln -sfn "$REPO/configs/fail2ban-jail.local" /etc/fail2ban/jail.local
-ln -sfn "$REPO/configs/fail2ban-filter-odoo.conf" /etc/fail2ban/filter.d/odoo-login.conf
-systemctl enable --now fail2ban
-systemctl restart fail2ban
+# fail2ban commented out (not needed behind cloudflared / local VM)
+# ln -sfn "$REPO/configs/fail2ban-jail.local" /etc/fail2ban/jail.local
+# ln -sfn "$REPO/configs/fail2ban-filter-odoo.conf" /etc/fail2ban/filter.d/odoo-login.conf
+# systemctl enable --now fail2ban
+# systemctl restart fail2ban
 
 # ---------------------------------------------------------------------------
 # 12. Health checks + summary
@@ -290,8 +291,8 @@ ufw status | grep -q '^Status: active' \
   || die "ufw is not active (ufw status)"
 [ "$(ufw status | grep -cE '^(22|80|443)/tcp +ALLOW')" -eq 3 ] \
   || die "ufw does not allow 22, 80 and 443 (ufw status)"
-fail2ban-client status odoo-login >/dev/null 2>&1 \
-  || die "fail2ban jail 'odoo-login' is not active (fail2ban-client status)"
+# fail2ban-client status odoo-login >/dev/null 2>&1 \
+#   || die "fail2ban jail 'odoo-login' is not active (fail2ban-client status)"
 systemctl is-active --quiet odoo-backup.timer \
   || die "backup timer is not active (systemctl status odoo-backup.timer)"
 systemctl start odoo-backup.service \
@@ -305,6 +306,6 @@ echo "  Odoo:          https://<server-ip>/          (login at /web/login)"
 echo "  Database:      $DB_NAME        filestore: $ODOO_DATA"
 echo "  Configs:       symlinked from $REPO into /etc (odoo.conf rendered) -- edit in the repo, re-run ./deploy.sh"
 echo "  Backups:       daily 04:30 -> /var/backups/odoo (keep 7, see README for restore)"
-echo "  Security:      unattended-upgrades (daily) + fail2ban (5 fails/10min -> 1h ban)"
+echo "  Security:      unattended-upgrades (daily)"
 echo "  Master passwd: /etc/odoo/.admin_passwd (same value in /etc/odoo/odoo.conf)"
 echo "  TLS:           self-signed, see README for Let's Encrypt on a real domain"

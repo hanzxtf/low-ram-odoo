@@ -1,4 +1,4 @@
-# Managed by odoo-512mb repo (symlinked to /etc/systemd/system/odoo-backup.timer).
+# Managed by low-ram-odoo repo (symlinked to /etc/systemd/system/odoo-backup.timer).
 
 [Unit]
 Description=Daily Odoo backup
